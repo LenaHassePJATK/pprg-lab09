@@ -61,13 +61,34 @@ public static class DungeonMap
 
     public static int CountSymbol(char[,] map, char symbol)
     {
-        // TODO: policz wystąpienia symbolu na całej mapie.
-        return 0;
+        int sum=0;
+        for (int y=0; y<map.GetLength(0);y++)
+        {
+            for (int x=0; x<map.GetLength(1);x++)
+            {
+                if ( map[y,x]==symbol)
+                {
+                    sum++;
+                }
+            }
+        }
+        return sum;
     }
 
     public static bool TryFindSymbol(char[,] map, char symbol, out int foundX, out int foundY)
     {
-        // TODO: zwróć współrzędne pierwszego wystąpienia.
+        for (int y=0; y<map.GetLength(0);y++)
+        {
+            for (int x=0; x<map.GetLength(1);x++)
+            {
+                if ( map[y,x]==symbol)
+                {
+                    foundX=x;
+                    foundY=y;
+                    return true;
+                }
+            }
+        }
         foundX = -1;
         foundY = -1;
         return false;
