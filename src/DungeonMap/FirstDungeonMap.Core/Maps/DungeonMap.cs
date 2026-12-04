@@ -43,13 +43,19 @@ public static class DungeonMap
 
     public static bool IsInside(char[,] map, int x, int y)
     {
-        // TODO: sprawdź cztery granice przed odczytem map[y, x].
+        if (x>=0 && x<map.GetLength(1) && y>=0 && y< map.GetLength(0))
+        {
+            return true;
+        }
         return false;
     }
 
     public static bool IsWalkable(char[,] map, int x, int y)
     {
-        // TODO: pole jest dostępne, gdy leży na mapie i nie jest ścianą.
+        if ( IsInside(map,x,y) && map[y,x]!='#')
+        {
+            return true;
+        }
         return false;
     }
 
