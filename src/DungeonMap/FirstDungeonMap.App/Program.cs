@@ -41,29 +41,57 @@ public static class Program
             { '#', '#', '#', '#', '#' }
         };
 
-        // TODO: wyświetl mapę wierszami za pomocą dwóch pętli.
+        for (int y=0; y<map.GetLength(0);y++)
+        {
+            for (int x=0;x<map.GetLength(1);x++)
+            {
+                Console.Write(map[y,x]);
+            }
+            Console.WriteLine();
+        }
         Console.WriteLine($"Mapa ma {map.GetLength(0)} wiersze i {map.GetLength(1)} kolumn.");
+        Console.WriteLine($"Wartość z pola (3.1) to: {map[3,1]}");
     }
 
     private static void Task2()
     {
-        char[,] map = new char[7, 12];
-        // TODO: wypełnij krawędzie '#', a wnętrze '.'.
+        char[,] map = new char[20, 4];
+        for (int y=0; y<map.GetLength(0);y++)
+        {
+            for (int x=0;x<map.GetLength(1);x++)
+            {
+                if (y==0 || y==map.GetLength(0)-1)
+                {
+                    map[y,x]='#';
+                }
+                else if (x==0 || x==map.GetLength(1)-1)
+                {
+                    map[y,x]='#';
+                }
+                else
+                {
+                    map[y,x]='.';
+                }
+            }
+        }
         MapRenderer.Print(map);
     }
 
     private static void Task3()
     {
         char[,] map = DungeonMap.Create(12, 7);
-        // TODO: dodaj wyjście, skarb i przeszkody.
+        map[1,10]='>';
+        map[4,8]='$';
         MapRenderer.Print(map);
+        MapRenderer.PrintLegend();
     }
 
     private static void Task4()
     {
-        char[,] map = DungeonMap.CreateSample();
-        // TODO: wyświetl '@' jako nakładkę, nie zapisując go do mapy.
-        MapRenderer.Print(map, PlayerX, PlayerY);
+        char[,] map = DungeonMap.Create(12,7);
+        int playerX = 2;
+        int playerY = 2;
+        MapRenderer.Print(map, playerX, playerY);
     }
 
     private static void Task5()

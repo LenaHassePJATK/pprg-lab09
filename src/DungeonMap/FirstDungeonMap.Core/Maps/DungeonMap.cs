@@ -4,9 +4,30 @@ public static class DungeonMap
 {
     public static char[,] Create(int width, int height)
     {
+        if (width <3 || height <3)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width), "Mapa musi mieć co najmniej 3x3.");
+        }
         char[,] map = new char[height, width];
 
-        // TODO: zbuduj podłogę i ściany na krawędziach.
+        for (int y=0; y<map.GetLength(0);y++)
+        {
+            for (int x=0;x<map.GetLength(1);x++)
+            {
+                if (y==0 || y==map.GetLength(0)-1)
+                {
+                    map[y,x]='#';
+                }
+                else if (x==0 || x==map.GetLength(1)-1)
+                {
+                    map[y,x]='#';
+                }
+                else
+                {
+                    map[y,x]='.';
+                }
+            }
+        }
         return map;
     }
 
