@@ -10,7 +10,7 @@ public static class MapRenderer
             {
                 if (x==playerX && y==playerY)
                 {
-                    Console.WriteLine('@');
+                    Console.Write('@');
                 }
                 else
                 {
