@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Xml.Schema;
 using FirstDungeonMap.App.UI;
 using FirstDungeonMap.Core.Maps;
@@ -130,8 +131,49 @@ public static class Program
     private static void Task7()
     {
         char[,] map = DungeonMap.Create(16,8);
-        // TODO: zaprojektuj własną mapę projektu.
-        MapRenderer.Print(map, PlayerX, PlayerY);
+        int playerX = 2;
+        int playerY = 2;
+        int[,] wspolrzedne =
+        {
+            { 3, 5 },
+            { 12, 3 },
+            { 7, 6 },
+            { 6, 2 },
+            { 14, 4 },
+            { 9, 2 },
+            { 5, 3 },
+            { 11, 7 }
+        };
+        for (int i=0; i<wspolrzedne.GetLength(0);i++)
+        {
+            int x = wspolrzedne[i, 0];
+            int y = wspolrzedne[i, 1];
+            map[y, x] = '#';
+        }
+        map[2,8]='>';
+        map[6,7]='$';
+        map[7,6]='$';
+        map[6,14]='$';
+        map[1,10]='$';
+        if (!DungeonMap.IsWalkable(map, playerX, playerY) || map[playerY, playerX] != '.')
+        {
+            bool found = false;
+            for (int y = 0; y < map.GetLength(0) && !found; y++)
+            {
+                for (int x = 0; x < map.GetLength(1) && !found; x++)
+                {
+                    if (map[y, x] == '.')
+                    {
+                        playerX = x;
+                        playerY = y;
+                        found = true;
+                    }
+                }
+            }
+        }
+        Console.WriteLine($"Start gracza: ({playerX}, {playerY})");
+
+        MapRenderer.Print(map, playerX, playerY);
         MapRenderer.PrintLegend();
     }
 }
