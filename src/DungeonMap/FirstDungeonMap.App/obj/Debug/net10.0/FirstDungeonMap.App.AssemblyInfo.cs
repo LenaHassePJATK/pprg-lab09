@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FirstDungeonMap.App")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c1a8fed64bf961ba78452c50936b73286cb0394d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b4ba949760f4068c132148a9920ab943c9d47659")]
 [assembly: System.Reflection.AssemblyProductAttribute("FirstDungeonMap.App")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FirstDungeonMap.App")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

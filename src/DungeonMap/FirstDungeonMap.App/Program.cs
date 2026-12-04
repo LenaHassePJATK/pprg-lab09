@@ -1,3 +1,4 @@
+using System.Xml.Schema;
 using FirstDungeonMap.App.UI;
 using FirstDungeonMap.Core.Maps;
 
@@ -111,12 +112,24 @@ public static class Program
     {
         char[,] map = DungeonMap.CreateSample();
         MapRenderer.Print(map, PlayerX, PlayerY);
-        Console.WriteLine("TODO: uzupełnij raport mapy.");
+        Console.WriteLine("\n=== RAPORT ===");
+        Console.WriteLine($"Rozmiar: {map.GetLength(1)} x {map.GetLength(0)}");
+        Console.WriteLine($"Ściany: {DungeonMap.CountSymbol(map,'#')}");
+        Console.WriteLine($"Podłoga: {DungeonMap.CountSymbol(map,'.')}");
+        Console.WriteLine($"Skarb: {DungeonMap.CountSymbol(map,'$')}");
+        if (DungeonMap.TryFindSymbol(map,'>', out int exitX, out int exitY))
+        {
+            Console.WriteLine($"Wyjście: ({exitX}, {exitY})");
+        }
+        else
+        {
+            Console.WriteLine("Wyjście: brak");
+        }
     }
 
     private static void Task7()
     {
-        char[,] map = DungeonMap.CreateSample();
+        char[,] map = DungeonMap.Create(16,8);
         // TODO: zaprojektuj własną mapę projektu.
         MapRenderer.Print(map, PlayerX, PlayerY);
         MapRenderer.PrintLegend();
