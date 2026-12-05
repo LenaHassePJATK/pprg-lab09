@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-using System.Xml.Schema;
 using FirstDungeonMap.App.UI;
 using FirstDungeonMap.Core.Maps;
 
@@ -51,22 +49,21 @@ public static class Program
             }
             Console.WriteLine();
         }
+        Console.WriteLine($"Liczba pól (map.Length): {map.Length}");
         Console.WriteLine($"Mapa ma {map.GetLength(0)} wiersze i {map.GetLength(1)} kolumn.");
-        Console.WriteLine($"Wartość z pola (3.1) to: {map[3,1]}");
+        Console.WriteLine($"Wartość z pola (x=3, y=1) to: {map[1,3]}");
     }
 
     private static void Task2()
     {
-        char[,] map = new char[20, 4];
+        const int width = 12;
+        const int height = 7;
+        char[,] map = new char[height, width];
         for (int y=0; y<map.GetLength(0);y++)
         {
             for (int x=0;x<map.GetLength(1);x++)
             {
-                if (y==0 || y==map.GetLength(0)-1)
-                {
-                    map[y,x]='#';
-                }
-                else if (x==0 || x==map.GetLength(1)-1)
+                if (y==0 || y==map.GetLength(0)-1 || x==0 || x==map.GetLength(1)-1)
                 {
                     map[y,x]='#';
                 }
@@ -82,8 +79,11 @@ public static class Program
     private static void Task3()
     {
         char[,] map = DungeonMap.Create(12, 7);
-        map[1,10]='>';
-        map[4,8]='$';
+        map[3,9]='#';
+        map[5,2]='#';
+        map[2,9]='#';
+        map[1,10]='>'; // y = 1, x = 10
+        map[4,8]='$';  // y = 4, x = 8
         MapRenderer.Print(map);
         MapRenderer.PrintLegend();
     }
@@ -91,15 +91,24 @@ public static class Program
     private static void Task4()
     {
         char[,] map = DungeonMap.Create(12,7);
+        map[1,10]='>';
         int playerX = 2;
         int playerY = 2;
         MapRenderer.Print(map, playerX, playerY);
+        Console.WriteLine($"Wartość pod graczem ({playerX}, {playerY}): {map[playerY, playerX]}");
+
+        Console.WriteLine();
+        playerX = 10;
+        playerY = 1;
+        MapRenderer.Print(map, playerX, playerY);
+        Console.WriteLine($"Wartość pod graczem ({playerX}, {playerY}): {map[playerY, playerX]}");
+
     }
 
     private static void Task5()
     {
         char[,] map = DungeonMap.CreateSample();
-        int[,] coordinates = { { 2, 2 }, { 0, 0 }, { 20, 3 }, { 10, 5 } };
+        int[,] coordinates = { { 2, 2 }, { 0, 0 }, { 20, 3 }, { 10, 5 }, {-1,2}, {2,-1}, {12,3}, {3,7}, {10,1} };
 
         for (int i = 0; i < coordinates.GetLength(0); i++)
         {
@@ -115,65 +124,148 @@ public static class Program
         MapRenderer.Print(map, PlayerX, PlayerY);
         Console.WriteLine("\n=== RAPORT ===");
         Console.WriteLine($"Rozmiar: {map.GetLength(1)} x {map.GetLength(0)}");
-        Console.WriteLine($"Ściany: {DungeonMap.CountSymbol(map,'#')}");
-        Console.WriteLine($"Podłoga: {DungeonMap.CountSymbol(map,'.')}");
-        Console.WriteLine($"Skarb: {DungeonMap.CountSymbol(map,'$')}");
+        int walls = DungeonMap.CountSymbol(map, '#');
+        int floors = DungeonMap.CountSymbol(map, '.');
+        int treasures = DungeonMap.CountSymbol(map, '$');
+        int exits = DungeonMap.CountSymbol(map, '>');
+        Console.WriteLine($"Ściany: {walls}");
+        Console.WriteLine($"Podłoga: {floors}");
+        Console.WriteLine($"Skarby: {treasures}");
         if (DungeonMap.TryFindSymbol(map,'>', out int exitX, out int exitY))
         {
-            Console.WriteLine($"Wyjście: ({exitX}, {exitY})");
+            Console.WriteLine($"Wyjście: x={exitX}, y={exitY}");
         }
         else
         {
             Console.WriteLine("Wyjście: brak");
         }
+
+        int sum = walls + floors + treasures + exits;
+        Console.WriteLine($"Suma liczników: {sum}, map.Length: {map.Length} -> {(sum == map.Length ? "zgodne" : "NIEZGODNE")}");
+
+        Console.WriteLine("=== TEST ! ===");
+        if (DungeonMap.TryFindSymbol(map,'!', out int testExitX, out int testExitY))
+        {
+            Console.WriteLine($"! : ({testExitX}, {testExitY})");
+        }
+        else
+        {
+            Console.WriteLine("! : brak");
+        }
+
     }
 
     private static void Task7()
     {
-        char[,] map = DungeonMap.Create(16,8);
+        char[,] map = CreateCartographerMap();
         int playerX = 2;
-        int playerY = 2;
-        int[,] wspolrzedne =
-        {
-            { 3, 5 },
-            { 12, 3 },
-            { 7, 6 },
-            { 6, 2 },
-            { 14, 4 },
-            { 9, 2 },
-            { 5, 3 },
-            { 11, 7 }
-        };
-        for (int i=0; i<wspolrzedne.GetLength(0);i++)
-        {
-            int x = wspolrzedne[i, 0];
-            int y = wspolrzedne[i, 1];
-            map[y, x] = '#';
-        }
-        map[2,8]='>';
-        map[6,7]='$';
-        map[7,6]='$';
-        map[6,14]='$';
-        map[1,10]='$';
-        if (!DungeonMap.IsWalkable(map, playerX, playerY) || map[playerY, playerX] != '.')
-        {
-            bool found = false;
-            for (int y = 0; y < map.GetLength(0) && !found; y++)
-            {
-                for (int x = 0; x < map.GetLength(1) && !found; x++)
-                {
-                    if (map[y, x] == '.')
-                    {
-                        playerX = x;
-                        playerY = y;
-                        found = true;
-                    }
-                }
-            }
-        }
-        Console.WriteLine($"Start gracza: ({playerX}, {playerY})");
+        int playerY = 6;
 
+        Console.WriteLine("=== KARTOGRAF LOCHU ===");
         MapRenderer.Print(map, playerX, playerY);
         MapRenderer.PrintLegend();
+
+        PrintReport(map, playerX, playerY);
+        AskForField(map);
+    }
+
+    private static char[,] CreateCartographerMap()
+    {
+        char[,] map = DungeonMap.Create(20, 10);
+        int width = map.GetLength(1);
+        int height = map.GetLength(0);
+
+        int wallX = 7;
+        for (int y = 1; y < height - 1; y++)
+        {
+            map[y, wallX] = '#';
+        }
+        map[4, wallX] = '.';
+
+        int wallY = 5;
+        for (int x = wallX + 1; x < width - 1; x++)
+        {
+            map[wallY, x] = '#';
+        }
+        map[wallY, 13] = '.';
+
+        map[1, 18] = '>';
+        map[2, 4] = '$';
+        map[7, 15] = '$';
+        return map;
+    }
+
+    private static void PrintReport(char[,] map, int playerX, int playerY)
+    {
+        int width = map.GetLength(1);
+        int height = map.GetLength(0);
+        int walls = DungeonMap.CountSymbol(map, '#');
+        int floors = DungeonMap.CountSymbol(map, '.');
+        int treasures = DungeonMap.CountSymbol(map, '$');
+        int exits = DungeonMap.CountSymbol(map, '>');
+
+        Console.WriteLine("\n=== RAPORT ===");
+        Console.WriteLine($"Rozmiar: {width} x {height} ({map.Length} pól)");
+        Console.WriteLine($"Ściany: {walls}");
+        Console.WriteLine($"Podłoga: {floors}");
+        Console.WriteLine($"Skarby: {treasures}");
+        Console.WriteLine($"Wyjścia: {exits}");
+        Console.WriteLine($"Suma liczników: {walls + floors + treasures + exits} (map.Length = {map.Length})");
+        Console.WriteLine($"Gracz: x={playerX}, y={playerY}");
+
+        if (DungeonMap.TryFindSymbol(map, '>', out int exitX, out int exitY))
+        {
+            Console.WriteLine($"Wyjście: x={exitX}, y={exitY}");
+        }
+        else
+        {
+            Console.WriteLine("Wyjście: brak");
+        }
+
+        Console.WriteLine($"Start dostępny: {(DungeonMap.IsWalkable(map, playerX, playerY) ? "tak" : "nie")}");
+
+        if (DungeonMap.TryValidate(map, playerX, playerY, out string error))
+        {
+            Console.WriteLine("Mapa jest poprawna.");
+        }
+        else
+        {
+            Console.WriteLine($"Mapa jest niepoprawna: {error}");
+        }
+    }
+
+    private static void AskForField(char[,] map)
+    {
+        Console.WriteLine("\n=== SPRAWDŹ POLE ===");
+        Console.Write("Podaj x: ");
+        bool xOk = int.TryParse(Console.ReadLine(), out int x);
+        Console.Write("Podaj y: ");
+        bool yOk = int.TryParse(Console.ReadLine(), out int y);
+
+        if (!xOk || !yOk)
+        {
+            Console.WriteLine("Współrzędne muszą być liczbami całkowitymi.");
+        }
+        else if (DungeonMap.IsInside(map, x, y))
+        {
+            Console.WriteLine($"Pole (x={x}, y={y}) zawiera: {map[y, x]}");
+        }
+        else
+        {
+            Console.WriteLine($"Pole (x={x}, y={y}) leży poza mapą {map.GetLength(1)} x {map.GetLength(0)}.");
+        }
+    }
+
+
+    private static void PrintValidation(string name, char[,] map, int playerX, int playerY)
+    {
+        if (DungeonMap.TryValidate(map, playerX, playerY, out string error))
+        {
+            Console.WriteLine($"{name,-18} -> poprawna");
+        }
+        else
+        {
+            Console.WriteLine($"{name,-18} -> błąd: {error}");
+        }
     }
 }

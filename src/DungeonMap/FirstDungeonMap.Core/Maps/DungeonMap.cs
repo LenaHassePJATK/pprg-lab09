@@ -6,7 +6,8 @@ public static class DungeonMap
     {
         if (width <3 || height <3)
         {
-            throw new ArgumentOutOfRangeException(nameof(width), "Mapa musi mieć co najmniej 3x3.");
+            string paramName = width < 3 ? nameof(width) : nameof(height);
+            throw new ArgumentOutOfRangeException(paramName, $"Mapa musi mieć co najmniej 3x3 (podano {width} x {height}).");
         }
         char[,] map = new char[height, width];
 
@@ -92,5 +93,38 @@ public static class DungeonMap
         foundX = -1;
         foundY = -1;
         return false;
+    }
+
+    // Zwraca true, gdy mapa jest poprawna. W przeciwnym razie error opisuje pierwszy znaleziony problem.
+    public static bool TryValidate(char[,] map, int playerX, int playerY, out string error)
+    {
+        int exits = CountSymbol(map, '>');
+        if (exits == 0)
+        {
+            error = "Brak wyjścia.";
+            return false;
+        }
+        if (exits > 1)
+        {
+            error = $"Za dużo wyjść ({exits}).";
+            return false;
+        }
+        if (CountSymbol(map, '$') == 0)
+        {
+            error = "Brak skarbów.";
+            return false;
+        }
+        if (!IsInside(map, playerX, playerY))
+        {
+            error = $"Gracz poza mapą: x={playerX}, y={playerY}.";
+            return false;
+        }
+        if (!IsWalkable(map, playerX, playerY))
+        {
+            error = $"Gracz stoi na ścianie: x={playerX}, y={playerY}.";
+            return false;
+        }
+        error = "";
+        return true;
     }
 }
